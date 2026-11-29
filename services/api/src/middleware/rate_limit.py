@@ -58,19 +58,43 @@ def _private_network_bypass(request: Request) -> bool:
     return addr.is_private or addr.is_loopback
 
 
+# Cloudflare's published edge ranges (https://www.cloudflare.com/ips/). The domain's DNS is on
+# Cloudflare; when a record is proxied (orange cloud) requests reach Caddy from these addresses.
+_CLOUDFLARE_NETWORKS = tuple(ipaddress.ip_network(n) for n in (
+    '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18',
+    '108.162.192.0/18', '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17',
+    '162.158.0.0/15', '104.16.0.0/13', '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+    '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32',
+    '2a06:98c0::/29', '2c0f:f248::/32',
+))
+
+
+def _is_cloudflare(ip: str) -> bool:
+    try:
+        addr = ipaddress.ip_address(ip)
+    except ValueError:
+        return False
+    return any(addr in net for net in _CLOUDFLARE_NETWORKS)
+
+
 def get_client_ip(request: Request) -> str:
-    cf_connecting_ip = request.headers.get('CF-Connecting-IP')
-    if cf_connecting_ip:
-        return cf_connecting_ip.strip()
-    true_client_ip = request.headers.get('True-Client-IP')
-    if true_client_ip:
-        return true_client_ip.strip()
+    """The visitor's IP, never a value the visitor chose.
+
+    The rightmost X-Forwarded-For entry is the address Caddy itself saw on the TCP connection; the
+    entries before it, and CF-Connecting-IP / True-Client-IP, are whatever the client sent. Trusting
+    those let anyone pick a fresh "IP" per request and skip the limit. CF-Connecting-IP is believed
+    only when the connection really came from a Cloudflare edge (proxied DNS record); otherwise
+    every visitor behind one Cloudflare edge would share a bucket.
+    """
     forwarded_for = request.headers.get('X-Forwarded-For')
-    if forwarded_for:
-        first_hop = forwarded_for.split(',')[0].strip()
-        if first_hop:
-            return first_hop
-    return request.client.host if request.client else 'unknown'
+    peer = forwarded_for.split(',')[-1].strip() if forwarded_for else ''
+    if not peer:
+        peer = request.client.host if request.client else 'unknown'
+    if _is_cloudflare(peer):
+        cf_ip = (request.headers.get('CF-Connecting-IP') or '').strip()
+        if cf_ip:
+            return cf_ip
+    return peer
 
 async def rate_limit_middleware(request: Request, call_next):
     if request.method == 'OPTIONS':

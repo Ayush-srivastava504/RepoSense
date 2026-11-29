@@ -58,3 +58,27 @@ def test_anything_that_came_through_caddy_or_from_outside_is_still_limited():
 def test_private_network_bypass_is_wired_into_the_middleware():
     body = RATE.split('async def rate_limit_middleware')[1]
     assert '_private_network_bypass(request)' in body
+
+
+# ---- client IP: only what our own proxy saw counts, so the limit can't be dodged with headers ----
+def test_client_ip_ignores_cdn_headers_the_visitor_can_set():
+    from middleware.rate_limit import get_client_ip
+    r = _request('172.18.0.9', {'X-Forwarded-For': '8.8.8.8', 'CF-Connecting-IP': '1.2.3.4', 'True-Client-IP': '5.6.7.8'})
+    assert get_client_ip(r) == '8.8.8.8'
+
+
+def test_client_ip_uses_the_hop_caddy_appended_not_a_spoofed_leftmost_one():
+    from middleware.rate_limit import get_client_ip
+    assert get_client_ip(_request('172.18.0.9', {'X-Forwarded-For': '9.9.9.9, 8.8.8.8'})) == '8.8.8.8'
+    assert get_client_ip(_request('172.18.0.5')) == '172.18.0.5'
+
+
+def test_cf_connecting_ip_is_trusted_only_from_a_real_cloudflare_edge():
+    from middleware.rate_limit import get_client_ip
+    # proxied (orange cloud): Caddy saw a Cloudflare edge, so its CF-Connecting-IP is the visitor
+    assert get_client_ip(_request('172.18.0.9', {'X-Forwarded-For': '162.158.10.20', 'CF-Connecting-IP': '8.8.8.8'})) == '8.8.8.8'
+    assert get_client_ip(_request('172.18.0.9', {'X-Forwarded-For': '2606:4700::1', 'CF-Connecting-IP': '8.8.4.4'})) == '8.8.4.4'
+    # spoofed: visitor connected directly and set the header themselves
+    assert get_client_ip(_request('172.18.0.9', {'X-Forwarded-For': '8.8.8.8', 'CF-Connecting-IP': '1.2.3.4'})) == '8.8.8.8'
+    # spoofed leftmost XFF entry claiming to be Cloudflare doesn't count either
+    assert get_client_ip(_request('172.18.0.9', {'X-Forwarded-For': '162.158.10.20, 8.8.8.8', 'CF-Connecting-IP': '1.2.3.4'})) == '8.8.8.8'
