@@ -3,6 +3,8 @@
 // Defines function(s): getResumeRoleBySlug, getRelatedResumeRoles
 // Defines type(s): ResumeRoleDefinition
 
+import { fitDescription, listOf } from '@/lib/seo/metaDescription';
+
 export interface ResumeRoleDefinition {
     slug: string;
     name: string;
@@ -153,6 +155,16 @@ export const RESUME_ROLES: ResumeRoleDefinition[] = [
         ['data-engineer', 'ai-ml-engineer', 'software-engineer'],
     ),
 ];
+
+// Descriptions list the role's own ATS keywords, so each resume guide shows what makes it different in search results.
+for (const r of RESUME_ROLES) {
+    const kw = r.keywordsToInclude;
+    r.metaDescription = fitDescription([
+        [4, 3, 2].map((n) => `${r.name} resume guide for freshers: ATS keywords to include, like ${listOf(kw, n)}.`),
+        `${r.commonMistakes.length} common mistakes and ${r.bulletTemplates.length} bullet examples.`,
+        'Free ATS check.',
+    ]);
+}
 
 export function getResumeRoleBySlug(slug: string): ResumeRoleDefinition | undefined {
     return RESUME_ROLES.find((r) => r.slug === slug);

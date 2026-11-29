@@ -10,6 +10,8 @@ import HackathonApplyButton from '@/app/components/HackathonApplyButton';
 import TrackView from '@/app/components/TrackView';
 import {  breadcrumbSchema, eventSchema, languageAlternates } from '@/lib/structuredData';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
+import { hackathonMetaDescription } from '@/lib/seo/metaDescription';
+import { formatLastDate } from '@/lib/seo/seoMetrics';
 export async function generateMetadata({ params, }: {
     params: Promise<{
         slug: string;
@@ -21,8 +23,7 @@ export async function generateMetadata({ params, }: {
         return {};
     return {
         title: `${hackathon.title} — Hackathon`,
-        description: hackathon.description?.substring(0, 155) ||
-            `${hackathon.title} — registration details, prizes, and how to apply.`,
+        description: hackathonMetaDescription(hackathon, formatLastDate(hackathon.registration_deadline)),
         alternates: {
             canonical: `${BASE_URL}/hackathons/${slug}`,
             languages: languageAlternates(`/hackathons/${slug}`),

@@ -10,8 +10,9 @@ import { BASE_URL } from '@/lib/jobs';
 import { buildJobFaq } from '@/lib/jobFaq';
 import { getLocalizedJob, localizedCanonicalPath, jobLanguageAlternates } from '@/lib/jobLocale';
 import {  jobPostingSchema, breadcrumbSchema, faqSchema, safeJsonLd } from '@/lib/structuredData';
-import { buildJobTitle, truncateDescription, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
+import { buildJobTitle, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
 import { pageOpenGraph } from '@/lib/seo/pageMeta';
+import { jobMetaDescription } from '@/lib/seo/metaDescription';
 import { jobOgImageUrl } from '@/lib/seo/ogImage';
 import JobDetail from '@/app/components/JobDetail';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
@@ -38,9 +39,7 @@ export async function generateMetadata({ params, }: {
         maxPx: SERP_TITLE_PX_WITH_BRAND,
         maxChars: TITLE_MAX_CHARS_WITH_BRAND,
     });
-    const rawDescription = job.enriched_overview ||
-        `Apply for the remote ${job.title} role at ${job.company}${job.location ? ` (${job.location})` : ''}. View skills, compensation, and application details.`;
-    const description = truncateDescription(rawDescription);
+    const description = jobMetaDescription(job, 'remote');
     const canonicalPath = localizedCanonicalPath(canonicalPathForJob(job), content);
     return {
         title,

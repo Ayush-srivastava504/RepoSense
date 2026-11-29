@@ -3,6 +3,8 @@
 // Defines function(s): getCityBySlug, getRelatedCities
 // Defines type(s): CityDefinition
 
+import { fitDescription, listOf } from '@/lib/seo/metaDescription';
+
 export interface CityDefinition {
     slug: string;
     name: string;
@@ -42,6 +44,24 @@ export const CITIES: CityDefinition[] = [
     city('pune', 'Pune', 'Maharashtra', ['pune'], ['bangalore', 'hyderabad', 'delhi-ncr']),
     city('delhi-ncr', 'Delhi NCR', 'Delhi / NCR', ['delhi', 'new delhi', 'gurugram', 'gurgaon', 'noida', 'faridabad', 'ghaziabad', 'ncr'], ['pune', 'bangalore', 'hyderabad']),
 ];
+
+const titleCase = (s: string) => s.replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+// Descriptions name the region, the localities a city covers and its nearby hubs, so each city page reads differently.
+for (const c of CITIES) {
+    const own = c.name.toLowerCase();
+    const areas = c.matchers
+        .filter((m) => m.length > 3 && !own.includes(m) && !(m === 'gurgaon' && c.matchers.includes('gurugram')))
+        .map(titleCase);
+    const related = c.relatedSlugs.map((slug) => CITIES.find((x) => x.slug === slug)?.name).filter((n): n is string => Boolean(n));
+    const inRegion = c.region.toLowerCase().includes(own.split(' ')[0]) ? '' : `, ${c.region}`;
+    c.metaDescription = fitDescription([
+        `Live jobs and internships in ${c.name}${inRegion} for freshers, from company career pages, updated daily.`,
+        areas.length > 1 ? [`Covers ${listOf(areas, 5)}.`, `Covers ${listOf(areas, 3)}.`] : areas.length === 1 ? `Includes ${areas[0]} listings.` : null,
+        related.length ? `Compare with ${listOf(related, 3)}.` : null,
+        'Free resume tools.',
+    ]);
+}
 
 export function getCityBySlug(slug: string): CityDefinition | undefined {
     return CITIES.find((c) => c.slug === slug);

@@ -10,8 +10,9 @@ import { BASE_URL, getJobs, getJobsPage } from '@/lib/jobs';
 import { relatedCompanies } from '@/lib/companyLinks';
 import RelatedCompanies from '@/app/components/RelatedCompanies';
 import { getCompanies, getCompanyBySlug, getCompanyIntel, getCompanyProfile, companySlug } from '@/lib/companies';
-import { truncateDescription, fitTitle, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
+import { fitTitle, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
 import { companyOgImageUrl } from '@/lib/seo/ogImage';
+import { companyMetaDescription } from '@/lib/seo/metaDescription';
 import {  breadcrumbSchema, companyOrganizationSchema, languageAlternates, safeJsonLd } from '@/lib/structuredData';
 import JobCard from '@/app/components/JobCard';
 import CompanyLogo from '@/app/components/CompanyLogo';
@@ -65,8 +66,10 @@ async function buildCompanyMetadata(params: { company: string }, searchParams: {
         `${co} Jobs${pageSuffix}`,
     ], SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND);
     const overview = intel?.topics.find((t) => t.topic_key === 'overview')?.body;
-    const jobsLine = `${company.job_count} active listing${company.job_count === 1 ? '' : 's'} at ${company.company} right now.`;
-    const description = truncateDescription(overview ? `${overview} ${jobsLine}${pageSuffix}` : `${jobsLine} Browse jobs and internships, with the skills they ask for. Updated daily on InternFlow.${pageSuffix}`);
+    const description = companyMetaDescription({
+        company: co, jobCount: company.job_count, location: company.sample_location,
+        overview, hasHiringProcess, page,
+    });
     return {
         title,
         description,

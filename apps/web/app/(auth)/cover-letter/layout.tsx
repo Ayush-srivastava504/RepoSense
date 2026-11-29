@@ -10,13 +10,13 @@ import ToolVideoGuide from '@/app/components/ToolVideoGuide';
 
 export const metadata: Metadata = {
     title: 'AI Cover Letter Generator — Tailored to the Job',
-    description: 'Generate a cover letter tailored to the specific job and your background instead of filling in a generic template.',
+    description: 'Free AI cover letter generator for freshers: paste the job description and your resume, get a short letter that names why you fit that role. Edit and copy.',
     alternates: { canonical: `${BASE_URL}/cover-letter` },
     openGraph: {
         type: 'website',
         url: `${BASE_URL}/cover-letter`,
         title: 'AI Cover Letter Generator — Tailored to the Job',
-        description: 'Generate a cover letter tailored to the specific job and your background instead of filling in a generic template.',
+        description: 'Free AI cover letter generator for freshers: paste the job description and your resume, get a short letter that names why you fit that role. Edit and copy.',
     },
 };
 

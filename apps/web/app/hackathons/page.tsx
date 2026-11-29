@@ -12,7 +12,7 @@ import {  breadcrumbSchema, languageAlternates } from '@/lib/structuredData';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
 export const metadata: Metadata = {
     title: 'Hackathons — Active Hackathons Worth Building For',
-    description: 'A short, daily-refreshed list of the best active hackathons — online, India, and global. Curated for quality, not volume.',
+    description: 'Active hackathons for students, checked daily: online, India and global events with prizes, registration deadlines, team sizes and themes. Quality first.',
     alternates: {
         canonical: `${BASE_URL}/hackathons`,
         languages: languageAlternates('/hackathons'),

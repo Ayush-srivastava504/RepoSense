@@ -6,7 +6,7 @@ import { BASE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
     title: 'Contact Us',
-    description: 'Get in touch with the InternFlow team for support, feedback, partnerships or listing removal requests.',
+    description: 'Contact InternFlow for account or tool support, to report a wrong or expired job listing, request a removal, give feedback or talk about partnerships.',
     alternates: { canonical: `${BASE_URL}/contact` },
 };
 

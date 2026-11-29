@@ -3,6 +3,9 @@
 // Defines function(s): getCareerBySlug, getRelatedCareers
 // Defines type(s): CareerDefinition
 
+import { fitDescription, listOf } from '@/lib/seo/metaDescription';
+import { SKILLS } from '@/app/skills/data';
+
 export interface CareerDefinition {
     slug: string;
     name: string;
@@ -103,6 +106,20 @@ export const CAREERS: CareerDefinition[] = [
         ['data-engineer', 'ai-ml-engineer', 'software-engineer'],
     ),
 ];
+
+// "an AI/ML Engineer", "a Data Analyst": pick the article from how the name is said, not just its first letter.
+const article = (name: string) => (/^[AEIO]/.test(name) || /^(SDE|SRE|ML|MLOps)\b/.test(name) ? 'an' : 'a');
+
+// Descriptions lead with what the role actually does and name the skills it needs, so each career page is distinct.
+for (const c of CAREERS) {
+    const duty = c.whatTheyDo[0] ? c.whatTheyDo[0].replace(/^./, (ch) => ch.toLowerCase()).replace(/\.$/, '') : null;
+    const skills = c.relatedSkillSlugs.map((slug) => SKILLS.find((s) => s.slug === slug)?.name).filter((n): n is string => Boolean(n));
+    c.metaDescription = fitDescription([
+        duty ? `What ${article(c.name)} ${c.name} does: ${duty}.` : `What ${article(c.name)} ${c.name} does.`,
+        skills.length ? [`Key skills: ${listOf(skills, 3)}.`, `Key skills: ${listOf(skills, 2)}.`] : null,
+        ['Live jobs, internships and a resume guide.', 'Live jobs and a resume guide.'],
+    ]);
+}
 
 export function getCareerBySlug(slug: string): CareerDefinition | undefined {
     return CAREERS.find((c) => c.slug === slug);

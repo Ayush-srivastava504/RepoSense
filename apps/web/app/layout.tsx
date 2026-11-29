@@ -38,7 +38,7 @@ export const metadata: Metadata = {
         default: 'InternFlow — Jobs, Internships & AI Resume Tools',
         template: '%s | InternFlow',
     },
-    description: 'Find high paying jobs, remote jobs, government jobs, and internships, plus an ATS-friendly resume builder, cover letter generator, and AI GitHub code review.',
+    description: 'Jobs and internships for Indian freshers from company career pages, updated daily, plus a free ATS resume checker, resume builder and cover letter generator.',
     authors: [{ name: 'InternFlow', url: BASE_URL }],
     creator: 'InternFlow',
     publisher: 'InternFlow',
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
         url: BASE_URL,
         siteName: 'InternFlow',
         title: 'InternFlow — High Paying Jobs, Remote Jobs & Internships + AI Resume Builder',
-        description: 'High paying jobs, remote jobs, government jobs, and internships — plus an ATS-friendly resume builder, cover letter generator, and AI GitHub code review, all in one place.',
+        description: 'Jobs and internships for Indian freshers from company career pages, updated daily, plus a free ATS resume checker, resume builder and cover letter generator.',
         images: [
             {
                 url: `${BASE_URL}/og-image.png`,
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     twitter: {
         card: 'summary_large_image',
         title: 'InternFlow — High Paying Jobs, Remote Jobs & Internships',
-        description: 'High paying jobs, remote jobs, government jobs, and internships — plus an ATS-friendly resume builder, cover letter generator, and AI GitHub code review.',
+        description: 'Jobs and internships for Indian freshers from company career pages, updated daily, plus a free ATS resume checker, resume builder and cover letter generator.',
         images: [`${BASE_URL}/og-image.png`],
         creator: '@internflow_in',
     },
@@ -120,7 +120,7 @@ const organizationSchema = {
     url: BASE_URL,
     logo: `${BASE_URL}/og-image.png`,
     sameAs: ['https://twitter.com/internflow_in'],
-    description: 'AI-powered platform that reviews student GitHub code and generates ATS-ready resumes.',
+    description: 'Jobs and internships for Indian freshers, collected from company career pages, with free resume, ATS and interview tools.',
 };
 const websiteSchema = {
     '@context': 'https://schema.org',

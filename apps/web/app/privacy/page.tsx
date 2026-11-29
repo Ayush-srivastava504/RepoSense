@@ -6,7 +6,7 @@ import { BASE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
     title: 'Privacy Policy',
-    description: 'How InternFlow collects, uses and protects your information, including cookies and Google AdSense advertising.',
+    description: 'What InternFlow collects, how it is used and shared, cookies, Google Analytics and AdSense, how long data is kept, and your rights to access or delete it.',
     alternates: { canonical: `${BASE_URL}/privacy` },
 };
 

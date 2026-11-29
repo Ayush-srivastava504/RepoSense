@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     },
     openGraph: {
         title: 'Free LeetCode Practice — Blind 75, Top 150 & Top 250 by Company',
-        description: 'Curated LeetCode problem sets filterable by company, category, and difficulty, with an in-browser judge for select problems.',
+        description: 'Free LeetCode practice: Blind 75, Top 150 and Top 250 sets filterable by company, topic and difficulty, with an in-browser judge for select problems.',
         url: `${BASE_URL}/leetcode`,
         type: 'website',
     },

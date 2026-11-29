@@ -14,7 +14,7 @@ import Breadcrumbs from '@/app/components/Breadcrumbs';
 
 export const metadata: Metadata = {
     title: 'Resume Skills: Hard, Soft & Technical Skills',
-    description: 'The exact skills to put on your resume — hard skills, soft skills, and technical skills, with real examples by field, how many to list, and live jobs by skill.',
+    description: 'The skills to put on your resume: hard, soft and technical skills with examples by field, how many to list, and live jobs for 20+ skills like Python and SQL.',
     keywords: [
         'skills for resume',
         'hard skills',
@@ -27,13 +27,13 @@ export const metadata: Metadata = {
         type: 'website',
         url: `${BASE_URL}/skills`,
         title: 'Skills for Resume: Hard Skills, Soft Skills & Technical Skills',
-        description: 'The exact skills to put on your resume — hard skills, soft skills, and technical skills, with real examples by field.',
+        description: 'The skills to put on your resume: hard, soft and technical skills with real examples by field, how many to list, and live jobs by skill.',
         images: [{ url: `${BASE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Skills for resume' }],
     },
     twitter: {
         card: 'summary_large_image',
         title: 'Skills for Resume: Hard Skills, Soft Skills & Technical Skills',
-        description: 'The exact skills to put on your resume — hard skills, soft skills, and technical skills, with real examples by field.',
+        description: 'The skills to put on your resume: hard, soft and technical skills with real examples by field, how many to list, and live jobs by skill.',
         images: [`${BASE_URL}/og-image.png`],
     },
 };

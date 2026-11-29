@@ -11,7 +11,8 @@ import { buildJobFaq } from '@/lib/jobFaq';
 import { getLocalizedJob, localizedCanonicalPath, jobLanguageAlternates } from '@/lib/jobLocale';
 import {  jobPostingSchema, breadcrumbSchema, faqSchema, safeJsonLd } from '@/lib/structuredData';
 import { pageOpenGraph } from '@/lib/seo/pageMeta';
-import { buildJobTitle, truncateDescription, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
+import { jobMetaDescription } from '@/lib/seo/metaDescription';
+import { buildJobTitle, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
 import { jobOgImageUrl } from '@/lib/seo/ogImage';
 import JobDetail from '@/app/components/JobDetail';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
@@ -39,17 +40,16 @@ export async function generateMetadata({ params, }: {
         maxPx: SERP_TITLE_PX_WITH_BRAND,
         maxChars: TITLE_MAX_CHARS_WITH_BRAND,
     });
-    const rawDescription = job.enriched_overview ||
-        `Apply for the ${job.title} internship at ${job.company}${job.location ? ` in ${job.location}` : ''}. View eligibility, skills, stipend, and application details.`;
+    const description = jobMetaDescription(job, 'internship');
     const canonicalPath = localizedCanonicalPath(canonicalPathForJob(job), content);
     return {
         title,
-        description: truncateDescription(rawDescription),
+        description,
         alternates: {
             canonical: `${BASE_URL}${canonicalPath}`,
             languages: jobLanguageAlternates(canonicalPathForJob(job), job.translated_locales),
         },
-        ...pageOpenGraph({ title, description: truncateDescription(rawDescription), url: `${BASE_URL}${canonicalPath}`, image: jobOgImageUrl(job), imageAlt: title }),
+        ...pageOpenGraph({ title, description, url: `${BASE_URL}${canonicalPath}`, image: jobOgImageUrl(job), imageAlt: title }),
     };
 }
 export default async function InternshipDetailPage({ params, }: {

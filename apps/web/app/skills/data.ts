@@ -3,6 +3,8 @@
 // Defines function(s): getSkillBySlug, getRelatedSkills
 // Defines type(s): SkillDefinition
 
+import { fitDescription, listOf } from '@/lib/seo/metaDescription';
+
 export interface SkillDefinition {
     slug: string;
     name: string;
@@ -59,6 +61,25 @@ export const SKILLS: SkillDefinition[] = [
     skill('mongodb', 'MongoDB', 'Data & ML', 'MongoDB', ['nodejs', 'sql']),
     skill('git', 'Git', 'Tools', 'Git', ['github', 'dsa']),
 ];
+
+// Descriptions name the skills each one is usually paired with, so no two skill pages share a meta description.
+const CATEGORY_ROLES: Record<SkillDefinition['category'], string> = {
+    Language: 'developer and software engineer roles',
+    Frontend: 'frontend and full-stack roles',
+    Backend: 'backend and full-stack roles',
+    'Data & ML': 'data, analytics and ML roles',
+    'Cloud & DevOps': 'cloud, DevOps and SRE roles',
+    Tools: 'engineering roles',
+};
+for (const s of SKILLS) {
+    const related = s.relatedSlugs.map((slug) => SKILLS.find((x) => x.slug === slug)?.name).filter((n): n is string => Boolean(n));
+    s.metaDescription = fitDescription([
+        `Live ${s.name} jobs and internships for freshers, updated daily from company career pages.`,
+        related.length ? [`Often paired with ${listOf(related, 3)}.`, `Often paired with ${listOf(related, 2)}.`] : null,
+        `Mostly ${CATEGORY_ROLES[s.category]}.`,
+        [`Free ${s.name} resume check and interview prep.`, 'Free resume tools.'],
+    ]);
+}
 
 export function getSkillBySlug(slug: string): SkillDefinition | undefined {
     return SKILLS.find((s) => s.slug === slug);

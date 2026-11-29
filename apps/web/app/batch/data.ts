@@ -15,6 +15,8 @@
 // right now plus the next couple of years out, since postings for a given
 // passout year start appearing well before that year's students graduate.
 
+import { fitDescription, listOf } from '@/lib/seo/metaDescription';
+
 export interface BatchDefinition {
     year: string;
     metaTitle: string;
@@ -40,6 +42,23 @@ export const BATCHES: BatchDefinition[] = [
     batch('2028', ['2027', '2029', '2026']),
     batch('2029', ['2028', '2027', '2026']),
 ];
+
+// Who a batch page is for depends on where that class is now: already graduated, in final year, or still studying.
+// Indian placement seasons run July–June, so the final-year class from July onwards is next calendar year's batch.
+const now = new Date();
+const finalYearBatch = now.getUTCMonth() >= 6 ? now.getUTCFullYear() + 1 : now.getUTCFullYear();
+for (const b of BATCHES) {
+    const y = Number(b.year);
+    const lead = y < finalYearBatch
+        ? `${b.year} batch jobs for graduates: off-campus drives and fresher roles that still accept ${b.year} passouts, updated daily.`
+        : y === finalYearBatch
+            ? `${b.year} batch jobs and internships for final-year students: off-campus drives, fresher roles and internships open to ${b.year} passouts.`
+            : `Internships and early-career programs open to the ${b.year} batch, for students graduating in ${b.year}, updated daily.`;
+    b.metaDescription = fitDescription([
+        lead,
+        ['Free resume and ATS tools.', 'Free resume tools.'],
+    ]);
+}
 
 export function getBatchByYear(year: string): BatchDefinition | undefined {
     return BATCHES.find((b) => b.year === year);

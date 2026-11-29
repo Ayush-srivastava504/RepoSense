@@ -10,8 +10,9 @@ import { BASE_URL } from '@/lib/jobs';
 import { buildJobFaq } from '@/lib/jobFaq';
 import { getLocalizedJob, localizedCanonicalPath, jobLanguageAlternates } from '@/lib/jobLocale';
 import {  jobPostingSchema, breadcrumbSchema, faqSchema, safeJsonLd } from '@/lib/structuredData';
-import { buildGovernmentTitle, formatLastDate, truncateDescription, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
+import { buildGovernmentTitle, formatLastDate, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
 import { pageOpenGraph } from '@/lib/seo/pageMeta';
+import { governmentJobMetaDescription } from '@/lib/seo/metaDescription';
 import { jobOgImageUrl } from '@/lib/seo/ogImage';
 import JobDetail from '@/app/components/JobDetail';
 import Breadcrumbs from '@/app/components/Breadcrumbs';
@@ -37,8 +38,7 @@ export async function generateMetadata({ params, }: {
         maxChars: TITLE_MAX_CHARS_WITH_BRAND,
     });
     const lastDate = formatLastDate(job.deadline);
-    const rawDescription = `${job.department ? `${job.department} recruitment: ` : ''}${job.title}${job.vacancies ? `. ${job.vacancies} vacancies` : ''}${lastDate ? `. Last date: ${lastDate}` : ''}. View eligibility, notification details and the official application link.`;
-    const description = truncateDescription(rawDescription);
+    const description = governmentJobMetaDescription(job, lastDate);
     const canonicalPath = localizedCanonicalPath(canonicalPathForJob(job), content);
     return {
         title,

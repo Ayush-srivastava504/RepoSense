@@ -6,7 +6,7 @@ import { BASE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
     title: 'Terms of Service',
-    description: 'The terms that govern your use of InternFlow.',
+    description: 'InternFlow terms of service: using the site and your account, how job listings are sourced, AI-generated resumes and reviews, ads and third-party links.',
     alternates: { canonical: `${BASE_URL}/terms` },
 };
 

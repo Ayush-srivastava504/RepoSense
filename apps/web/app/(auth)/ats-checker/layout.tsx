@@ -10,13 +10,13 @@ import ToolVideoGuide from '@/app/components/ToolVideoGuide';
 
 export const metadata: Metadata = {
     title: 'Free ATS Resume Checker — Score Your Resume Like an ATS',
-    description: 'Check how applicant tracking systems read your resume. Get an ATS score, see keyword gaps, and fix them before you apply.',
+    description: 'Free ATS resume checker: paste your resume, pick a role and get an ATS score, the keywords you are missing and formatting fixes to make before you apply.',
     alternates: { canonical: `${BASE_URL}/ats-checker` },
     openGraph: {
         type: 'website',
         url: `${BASE_URL}/ats-checker`,
         title: 'Free ATS Resume Checker — Score Your Resume Like an ATS',
-        description: 'Check how applicant tracking systems read your resume. Get an ATS score, see keyword gaps, and fix them before you apply.',
+        description: 'Free ATS resume checker: paste your resume, pick a role and get an ATS score, the keywords you are missing and formatting fixes to make before you apply.',
     },
 };
 
