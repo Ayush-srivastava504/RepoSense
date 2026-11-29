@@ -9,7 +9,7 @@ import { notFound } from 'next/navigation';
 import { BASE_URL, getJobs, getJobsPage } from '@/lib/jobs';
 import { relatedCompanies } from '@/lib/companyLinks';
 import RelatedCompanies from '@/app/components/RelatedCompanies';
-import { getCompanies, getCompanyBySlug, getCompanyIntel, getCompanyProfile, companySlug } from '@/lib/companies';
+import { getCompanies, getCompanyBySlug, getCompanyIntel, getCompanyProfile } from '@/lib/companies';
 import { fitTitle, SERP_TITLE_PX_WITH_BRAND, TITLE_MAX_CHARS_WITH_BRAND } from '@/lib/seo/seoMetrics';
 import { companyOgImageUrl } from '@/lib/seo/ogImage';
 import { companyMetaDescription } from '@/lib/seo/metaDescription';
@@ -23,16 +23,12 @@ import CompanyTopics from '@/app/components/CompanyTopics';
 
 export const dynamicParams = true;
 
-export async function generateStaticParams() {
-    try {
-        const { top, mass_hire, startup } = await getCompanies(100);
-        const all = [...top.companies, ...mass_hire.companies, ...startup.companies];
-        return all.map((c) => ({ company: companySlug(c.company) }));
-    }
-    catch (err) {
-        console.error('generateStaticParams failed for companies', err);
-        return [];
-    }
+// Nothing is prerendered at build time: the image is built on GitHub's runners, which call the public
+// API and get rate limited (429), and a company page that can't load its data now fails instead of
+// quietly becoming a 404 -- which failed the build. Each page renders on its first request on the
+// server (where the API exempts the web container) and is cached from there.
+export async function generateStaticParams(): Promise<{ company: string }[]> {
+    return [];
 }
 
 export async function generateMetadata({ params, searchParams, }: {
