@@ -4,6 +4,7 @@
 #
 
 import hmac
+import ipaddress
 from fastapi import Request
 from fastapi.responses import JSONResponse
 from configs.config import settings
@@ -33,6 +34,30 @@ def _internal_bypass(request: Request) -> bool:
         return False
     return hmac.compare_digest(provided_key, configured_key)
 
+_FORWARDING_HEADERS = ('X-Forwarded-For', 'X-Real-IP', 'Forwarded', 'CF-Connecting-IP', 'True-Client-IP')
+
+
+def _private_network_bypass(request: Request) -> bool:
+    """Calls made from inside the server's own Docker network (the web container's SSR/ISR renders).
+
+    Every public request reaches the API through Caddy, which always adds X-Forwarded-For, and the
+    API port is bound to 127.0.0.1 on the host. So a request that comes from a private or loopback
+    address with no forwarding header at all can only be one of our own containers. Without this the
+    web tier's page renders share one 50/min bucket whenever INTERNAL_API_KEY is not configured, and
+    pages that fail to load their data were cached as 404s (every /companies/<slug> page).
+    """
+    if any(request.headers.get(h) for h in _FORWARDING_HEADERS):
+        return False
+    host = request.client.host if request.client else None
+    if not host:
+        return False
+    try:
+        addr = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return addr.is_private or addr.is_loopback
+
+
 def get_client_ip(request: Request) -> str:
     cf_connecting_ip = request.headers.get('CF-Connecting-IP')
     if cf_connecting_ip:
@@ -53,7 +78,7 @@ async def rate_limit_middleware(request: Request, call_next):
     redis = await get_redis()
     if redis is None:
         return await call_next(request)
-    if _load_test_bypass(request) or _internal_bypass(request):
+    if _load_test_bypass(request) or _internal_bypass(request) or _private_network_bypass(request):
         return await call_next(request)
     user = getattr(request.state, 'user', None)
     if user and user.get('id'):

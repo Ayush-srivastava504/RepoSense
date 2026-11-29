@@ -117,7 +117,8 @@ export default async function CompanyHubPage({ params, searchParams, }: {
         getCompanyProfile(company.company),
         getCompanyIntel(params.company),
         page === 1 ? getJobs({ company: company.company, type: 'internship', limit: 12, sort: 'ranked' }) : Promise.resolve([]),
-        page === 1 ? getCompanies(60) : Promise.resolve(null),
+        // Same URL as getCompanyBySlug's lookup, so it's served from that cached response instead of a second API call.
+        page === 1 ? getCompanies(200) : Promise.resolve(null),
     ]);
     // Drop malformed rows (null / no id) so one bad job can't crash the whole page.
     const validJob = (j: any) => j && typeof j === 'object' && j.id != null && typeof j.title === 'string' && typeof j.company === 'string';

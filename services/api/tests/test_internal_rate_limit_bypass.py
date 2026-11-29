@@ -25,3 +25,36 @@ def test_bypass_needs_a_configured_key_and_uses_constant_time_compare():
     assert 'if not configured_key:' in fn and 'return False' in fn
     assert "request.headers.get('X-Internal-Key'" in fn
     assert 'hmac.compare_digest' in fn
+
+
+# ---- private-network bypass: the web container's SSR calls, even with no INTERNAL_API_KEY ----
+import sys
+
+sys.path.insert(0, str(ROOT))
+
+
+def _request(host, headers=None):
+    from starlette.requests import Request
+    raw = [(k.lower().encode(), v.encode()) for k, v in (headers or {}).items()]
+    return Request({'type': 'http', 'method': 'GET', 'path': '/', 'headers': raw, 'client': (host, 1234) if host else None})
+
+
+def test_private_network_call_without_forwarding_headers_is_internal():
+    from middleware.rate_limit import _private_network_bypass
+    assert _private_network_bypass(_request('172.18.0.5'))   # web container on the Docker network
+    assert _private_network_bypass(_request('127.0.0.1'))    # host-local scripts
+
+
+def test_anything_that_came_through_caddy_or_from_outside_is_still_limited():
+    from middleware.rate_limit import _private_network_bypass
+    # Caddy proxies every public request from a private address, but always adds X-Forwarded-For.
+    assert not _private_network_bypass(_request('172.18.0.9', {'X-Forwarded-For': '203.0.113.7'}))
+    assert not _private_network_bypass(_request('172.18.0.9', {'CF-Connecting-IP': '203.0.113.7'}))
+    assert not _private_network_bypass(_request('8.8.8.8'))
+    assert not _private_network_bypass(_request(None))
+    assert not _private_network_bypass(_request('testclient'))
+
+
+def test_private_network_bypass_is_wired_into_the_middleware():
+    body = RATE.split('async def rate_limit_middleware')[1]
+    assert '_private_network_bypass(request)' in body

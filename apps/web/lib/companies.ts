@@ -167,14 +167,30 @@ export async function getCompanyBySlug(slug: string): Promise<Company | null> {
     // 200 is the API's hard cap (limit_per_section, le=200) -- asking for more 422s and
     // getCompanies() swallows that into an empty response. Companies past that cap (or with
     // no live jobs) are resolved through their entity instead of 404ing.
-    const { top, mass_hire, startup } = await getCompanies(200);
-    const all = [...top.companies, ...mass_hire.companies, ...startup.companies];
-    const found = all.find((c) => companySlug(c.company) === slug);
-    if (found)
-        return found;
-    const intel = await getCompanyIntel(slug);
-    if (!intel)
+    //
+    // Returns null (-> 404) only when the API has positively said the company doesn't exist. A failed
+    // call (429 rate limit, 5xx, timeout) throws instead: the page used to read "couldn't load" as
+    // "no such company", so every company hub 404'd under rate limiting and that 404 was cached by ISR.
+    // Throwing makes Next keep serving the last good copy, or answer an uncached 500 that bots retry.
+    let listFailed = false;
+    try {
+        const { top, mass_hire, startup } = await getCompaniesOrThrow(200);
+        const found = [...top.companies, ...mass_hire.companies, ...startup.companies].find((c) => companySlug(c.company) === slug);
+        if (found)
+            return found;
+    }
+    catch (err) {
+        console.error('Company list unavailable while resolving', slug, err);
+        listFailed = true;
+    }
+    const res = await fetchWithTimeout(`${API_BASE_URL}/api/companies/by-slug/${encodeURIComponent(slug)}`, { next: { revalidate: 3600 } });
+    if (res.status === 404 && !listFailed)
         return null;
+    if (!res.ok)
+        throw new Error(`Company ${slug} could not be loaded: by-slug API returned ${res.status}${listFailed ? ' and the company list failed' : ''}`);
+    const intel = normalizeIntel(await res.json());
+    if (!intel)
+        throw new Error(`Company ${slug}: by-slug API returned an unreadable body`);
     return {
         company: intel.name,
         job_count: intel.job_count,

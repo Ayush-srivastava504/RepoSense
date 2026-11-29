@@ -52,9 +52,11 @@ function card(title: string, subtitle: string, cache: string) {
 
 export async function GET(_request: Request, { params }: { params: { filename: string } }) {
     const slug = params.filename.replace(/\.png$/i, '');
-    const company = slug ? await getCompanyBySlug(slug).catch(() => null) : null;
+    let failed = false;
+    const company = slug ? await getCompanyBySlug(slug).catch(() => { failed = true; return null; }) : null;
     if (!company) {
-        return card('InternFlow', 'Live jobs & internships for engineering students', 'public, max-age=3600, s-maxage=86400');
+        // A failed lookup (API down or rate limited) gets a short cache so the real card replaces it soon.
+        return card('InternFlow', 'Live jobs & internships for engineering students', failed ? 'public, max-age=60, s-maxage=300' : 'public, max-age=3600, s-maxage=86400');
     }
     const n = company.job_count;
     const subtitle = `${TIER_LABEL[company.tier] ?? 'Company'} · ${n} active listing${n === 1 ? '' : 's'}`;

@@ -46,3 +46,37 @@ test('company Organization schema never carries a favicon-service logo', () => {
     assert.equal(s.url, 'https://acme.com');
     assert.equal(s.description, 'Acme builds things.');
 });
+
+// ---------- getCompanyBySlug: "couldn't load" must never become a cached 404 ----------
+import { getCompanyBySlug } from '../lib/companies';
+
+async function withFetch(handler: (url: string) => Response, fn: () => Promise<void>) {
+    const real = globalThis.fetch;
+    globalThis.fetch = (async (input: RequestInfo | URL) => handler(String(input))) as typeof fetch;
+    try { await fn(); } finally { globalThis.fetch = real; }
+}
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+const LIST = { top: { companies: [{ company: 'Amazon', job_count: 60, tier: 'top' }], total: 1 }, mass_hire: { companies: [], total: 0 }, startup: { companies: [], total: 0 } };
+
+test('getCompanyBySlug finds a listed company, and 404s only when the API says it does not exist', async () => {
+    await withFetch((u) => (u.includes('by-slug') ? json({ detail: 'not found' }, 404) : json(LIST)), async () => {
+        assert.equal((await getCompanyBySlug('amazon'))?.company, 'Amazon');
+        assert.equal(await getCompanyBySlug('no-such-co'), null);
+    });
+});
+
+test('getCompanyBySlug throws (never null) when the API is rate limited or down', async () => {
+    await withFetch(() => json({ detail: 'Rate limit exceeded' }, 429), async () => {
+        await assert.rejects(getCompanyBySlug('amazon'));
+    });
+    // list down + entity 404 is not proof the company is gone: it may be listed but have no entity row
+    await withFetch((u) => (u.includes('by-slug') ? json({}, 404) : json({}, 503)), async () => {
+        await assert.rejects(getCompanyBySlug('amazon'));
+    });
+});
+
+test('getCompanyBySlug falls back to the company entity when the company is not in the list', async () => {
+    await withFetch((u) => (u.includes('by-slug') ? json({ slug: 'tata-elxsi', name: 'Tata Elxsi', job_count: 0, topics: [] }) : json(LIST)), async () => {
+        assert.equal((await getCompanyBySlug('tata-elxsi'))?.company, 'Tata Elxsi');
+    });
+});
