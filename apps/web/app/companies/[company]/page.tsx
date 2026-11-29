@@ -21,15 +21,12 @@ import Breadcrumbs from '@/app/components/Breadcrumbs';
 import CompanyProfilePanel from '@/app/components/CompanyProfilePanel';
 import CompanyTopics from '@/app/components/CompanyTopics';
 
-export const dynamicParams = true;
-
-// Nothing is prerendered at build time: the image is built on GitHub's runners, which call the public
-// API and get rate limited (429), and a company page that can't load its data now fails instead of
-// quietly becoming a 404 -- which failed the build. Each page renders on its first request on the
-// server (where the API exempts the web container) and is cached from there.
-export async function generateStaticParams(): Promise<{ company: string }[]> {
-    return [];
-}
+// Rendered per request. The page reads searchParams (?page=N), and Next 14 throws "Page changed from
+// static to dynamic at runtime" (a 500) for any route with generateStaticParams that does that -- the
+// real reason every company page failed: build-time copies were cached 404s (the CI build is rate
+// limited by the API) and every later regeneration hit this error. API responses are still cached for
+// an hour by the fetch data cache (`next: { revalidate: 3600 }` in lib/companies.ts and lib/jobs.ts).
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({ params, searchParams, }: {
     params: { company: string };
