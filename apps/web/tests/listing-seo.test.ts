@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { pageOpenGraph, listingMetadata } from '../lib/seo/pageMeta';
 import { estimatePixelWidth, SERP_TITLE_PX_WITH_BRAND } from '../lib/seo/seoMetrics';
 import { jobPostingSchema } from '../lib/structuredData';
+import { fitDescription, jobMetaDescription, governmentJobMetaDescription, companyMetaDescription, META_DESCRIPTION_MAX } from '../lib/seo/metaDescription';
 
 const read = (rel: string) => readFileSync(resolve(__dirname, '..', rel), 'utf8');
 
@@ -156,7 +157,37 @@ test('government title leads with department, says Recruitment + year + posts, f
 
 test('government detail page uses buildGovernmentTitle and puts the last date in the description', () => {
     const src = read('app/government-jobs/[slug]/page.tsx');
-    assert.ok(/buildGovernmentTitle\(/.test(src) && /Last date:/.test(src));
+    assert.ok(/buildGovernmentTitle\(/.test(src) && /governmentJobMetaDescription\(job, lastDate\)/.test(src));
+    const desc = governmentJobMetaDescription({ id: '1', title: 'Junior Engineer', company: 'SSC', department: 'Staff Selection Commission', vacancies: '1,340' } as never, '21 Dec 2026');
+    assert.ok(desc.includes('Last date to apply: 21 Dec 2026'), desc);
+});
+
+// ---------- data-driven meta descriptions ----------
+test('fitDescription drops low-priority clauses instead of cutting mid-word, and adds one alternative at most', () => {
+    const long = 'word '.repeat(40).trim() + '.';
+    const out = fitDescription(['Lead sentence.', long, ['First alternative fits.', 'Second alternative.']]);
+    assert.equal(out, 'Lead sentence. First alternative fits.');
+    const cut = fitDescription(['Keywords to include, like ' + 'alpha, '.repeat(30) + 'and omega.']);
+    assert.ok(cut.length <= META_DESCRIPTION_MAX && !/…$/.test(cut) && !/(and|like)\.$/.test(cut), cut);
+});
+
+test('job meta description leads with role, company and city and stays within the limit', () => {
+    const desc = jobMetaDescription({
+        id: '1', title: 'Software Engineer I', company: 'Amazon', location: 'Bengaluru, Karnataka', type: 'full-time',
+        salary: '₹18–24 LPA', experience_min: 0, experience_max: 1, allowed_passout_years: [2026, 2025],
+        required_skills: ['Java', 'Python', 'SQL', 'AWS', 'Docker'],
+    } as never);
+    assert.ok(desc.startsWith('Software Engineer I at Amazon in Bengaluru.'), desc);
+    assert.ok(desc.includes('open to freshers') && desc.includes('2025–2026 batches'), desc);
+    assert.ok(desc.length <= META_DESCRIPTION_MAX && !desc.endsWith('…'), desc);
+    const intern = jobMetaDescription({ id: '2', title: 'Data Science', company: 'Flipkart', type: 'internship', stipend: '₹60,000/month' } as never, 'internship');
+    assert.ok(intern.startsWith('Data Science internship at Flipkart.') && intern.includes('Stipend ₹60,000/month'), intern);
+});
+
+test('company meta description says how many roles are open and uses "1 open role" for one', () => {
+    assert.ok(companyMetaDescription({ company: 'Amazon', jobCount: 42, location: 'Hyderabad, India', hasHiringProcess: true })
+        .startsWith('Amazon is hiring: 42 open jobs and internships, including in Hyderabad.'));
+    assert.ok(companyMetaDescription({ company: 'Tata Elxsi', jobCount: 1, hasHiringProcess: false }).includes('1 open role'));
 });
 
 // ---------- detail-route hardening ----------
